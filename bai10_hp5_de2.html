@@ -1,0 +1,1837 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kiểm Tra Cuối Học Phần 5 – Đề 2 (60 Phút) – Bài 1–9</title>
+    <style>
+        /* ==========================================================================
+           1. CORE DESIGN SYSTEM & VARIABLES
+           ========================================================================== */
+        :root {
+            --bg-body: #060913;
+            --bg-surface: #0b1120;
+            --bg-card: rgba(17, 24, 39, 0.85);
+            --bg-card-hover: rgba(30, 41, 59, 0.92);
+            --border-subtle: rgba(255, 255, 255, 0.09);
+            --border-active: #38bdf8;
+
+            --c-blue: #38bdf8;
+            --c-green: #4ade80;
+            --c-amber: #fbbf24;
+            --c-coral: #f87171;
+            --c-purple: #c084fc;
+
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #64748b;
+
+            --code-bg: #030712;
+            --radius-sm: 8px;
+            --radius-md: 14px;
+            --radius-lg: 20px;
+            --transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Be Vietnam Pro', Inter, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-primary);
+            line-height: 1.55;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .ambient-glow {
+            position: fixed;
+            width: 600px;
+            height: 600px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(56, 189, 248, 0.08) 0%, transparent 70%);
+            top: -150px;
+            left: -150px;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .ambient-glow-2 {
+            position: fixed;
+            width: 550px;
+            height: 550px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(74, 222, 128, 0.07) 0%, transparent 70%);
+            bottom: -150px;
+            right: -150px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ==========================================================================
+           2. START SCREEN (NHẬP TÊN & MÃ LỚP HỌC SINH)
+           ========================================================================== */
+        .screen {
+            position: relative;
+            z-index: 1;
+            display: none;
+        }
+        .screen.active {
+            display: block;
+        }
+
+        .start-wrapper {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        .start-card {
+            width: 100%;
+            max-width: 740px;
+            background: var(--bg-card);
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            border-radius: var(--radius-lg);
+            padding: 36px 40px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.75), 0 0 50px rgba(56, 189, 248, 0.08);
+            backdrop-filter: blur(16px);
+        }
+
+        .badge-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.82rem;
+            font-weight: 700;
+        }
+        .pill-blue { background: rgba(56, 189, 248, 0.14); color: var(--c-blue); border: 1px solid rgba(56, 189, 248, 0.3); }
+        .pill-green { background: rgba(74, 222, 128, 0.14); color: var(--c-green); border: 1px solid rgba(74, 222, 128, 0.3); }
+        .pill-amber { background: rgba(251, 191, 36, 0.14); color: var(--c-amber); border: 1px solid rgba(251, 191, 36, 0.3); }
+        .pill-coral { background: rgba(248, 113, 113, 0.14); color: var(--c-coral); border: 1px solid rgba(248, 113, 113, 0.3); }
+        .pill-purple { background: rgba(192, 132, 252, 0.14); color: var(--c-purple); border: 1px solid rgba(192, 132, 252, 0.3); }
+
+        .start-title {
+            font-size: 2.15rem;
+            font-weight: 800;
+            line-height: 1.25;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #ffffff 0%, #38bdf8 55%, #4ade80 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .exam-info-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin: 22px 0;
+        }
+        .info-box {
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 14px;
+            text-align: center;
+        }
+        .info-box strong {
+            display: block;
+            font-size: 1.25rem;
+            color: var(--c-blue);
+            margin-bottom: 2px;
+        }
+        .info-box span {
+            font-size: 0.84rem;
+            color: var(--text-muted);
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+        .form-label {
+            display: block;
+            font-size: 0.92rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+        .form-input {
+            width: 100%;
+            background: #030712;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: var(--radius-sm);
+            padding: 12px 14px;
+            color: #fff;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: var(--transition);
+        }
+        .form-input:focus {
+            outline: none;
+            border-color: var(--c-blue);
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 11px 22px;
+            border-radius: var(--radius-sm);
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: var(--transition);
+            font-family: inherit;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #38bdf8, #0284c7);
+            color: #030712;
+        }
+        .btn-primary:hover {
+            filter: brightness(1.1);
+            transform: translateY(-1px);
+        }
+        .btn-success {
+            background: linear-gradient(135deg, #4ade80, #16a34a);
+            color: #030712;
+        }
+        .btn-success:hover {
+            filter: brightness(1.1);
+            transform: translateY(-1px);
+        }
+        .btn-outline {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: rgba(255, 255, 255, 0.15);
+            color: var(--text-primary);
+        }
+        .btn-outline:hover {
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        /* ==========================================================================
+           3. EXAM INTERFACE (STICKY TOPBAR + SIDEBAR NAV + QUESTIONS)
+           ========================================================================== */
+        .exam-topbar {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: rgba(11, 17, 32, 0.94);
+            backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--border-subtle);
+            padding: 12px 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .student-meta {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .student-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: rgba(56, 189, 248, 0.18);
+            border: 1px solid rgba(56, 189, 248, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+        }
+
+        .timer-box {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 7px 18px;
+            border-radius: 30px;
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--c-green);
+        }
+        .timer-box.warning {
+            border-color: var(--c-amber);
+            color: var(--c-amber);
+            animation: pulseWarn 1.5s infinite;
+        }
+        .timer-box.danger {
+            border-color: var(--c-coral);
+            color: var(--c-coral);
+            background: rgba(239, 68, 68, 0.15);
+            animation: pulseWarn 0.8s infinite;
+        }
+        @keyframes pulseWarn {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+        }
+
+        .exam-layout {
+            max-width: 1320px;
+            margin: 0 auto;
+            padding: 24px 24px 60px 24px;
+            display: grid;
+            grid-template-columns: 1fr 310px;
+            gap: 24px;
+            align-items: start;
+        }
+
+        .section-header-card {
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.12), rgba(74, 222, 128, 0.08));
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            border-radius: var(--radius-md);
+            padding: 16px 22px;
+            margin-bottom: 18px;
+        }
+
+        .question-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 20px 24px;
+            margin-bottom: 16px;
+            scroll-margin-top: 84px;
+            transition: var(--transition);
+        }
+        .question-card.answered {
+            border-color: rgba(56, 189, 248, 0.32);
+        }
+        .question-card.flagged {
+            border-color: rgba(251, 191, 36, 0.55);
+        }
+
+        .q-top-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        .q-badges {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .btn-flag {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: var(--text-muted);
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .btn-flag.active {
+            background: rgba(251, 191, 36, 0.18);
+            border-color: var(--c-amber);
+            color: var(--c-amber);
+        }
+
+        .q-text {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 12px;
+        }
+
+        pre.q-code {
+            background: var(--code-bg);
+            border: 1px solid #1e293b;
+            border-radius: var(--radius-sm);
+            padding: 12px 14px;
+            font-family: 'Fira Code', Consolas, Menlo, monospace;
+            font-size: 0.9rem;
+            color: #e2e8f0;
+            overflow-x: auto;
+            margin-bottom: 14px;
+            line-height: 1.5;
+        }
+        code.inline {
+            font-family: 'Fira Code', Consolas, monospace;
+            background: rgba(255, 255, 255, 0.09);
+            padding: 1px 6px;
+            border-radius: 4px;
+            color: #38bdf8;
+            font-size: 0.92em;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .opt-label {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 11px 14px;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.94rem;
+            color: var(--text-secondary);
+        }
+        .opt-label:hover {
+            background: rgba(56, 189, 248, 0.1);
+            border-color: rgba(56, 189, 248, 0.45);
+            color: #fff;
+        }
+        .opt-label.selected {
+            background: rgba(56, 189, 248, 0.18);
+            border-color: var(--c-blue);
+            color: #fff;
+            font-weight: 600;
+        }
+        .opt-label input[type="radio"] {
+            margin-top: 4px;
+            accent-color: var(--c-blue);
+            cursor: pointer;
+        }
+
+        /* Essay Editor */
+        .essay-textarea {
+            width: 100%;
+            min-height: 190px;
+            background: var(--code-bg);
+            border: 1px solid #1e293b;
+            border-radius: var(--radius-sm);
+            padding: 14px 16px;
+            color: #e2e8f0;
+            font-family: 'Fira Code', Consolas, Menlo, monospace;
+            font-size: 0.92rem;
+            line-height: 1.55;
+            resize: vertical;
+            tab-size: 4;
+        }
+        .essay-textarea:focus {
+            outline: none;
+            border-color: var(--c-green);
+            box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.15);
+        }
+
+        /* Sidebar Navigator */
+        .exam-sidebar {
+            position: sticky;
+            top: 84px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 18px;
+        }
+        .nav-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 7px;
+            margin: 10px 0 14px 0;
+        }
+        .nav-dot {
+            height: 34px;
+            border-radius: 7px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: var(--text-secondary);
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+        .nav-dot:hover {
+            border-color: var(--c-blue);
+            color: #fff;
+        }
+        .nav-dot.done {
+            background: rgba(56, 189, 248, 0.22);
+            border-color: var(--c-blue);
+            color: #fff;
+        }
+        .nav-dot.flagged {
+            box-shadow: inset 0 0 0 2px var(--c-amber);
+        }
+        .nav-dot.essay-dot {
+            background: rgba(74, 222, 128, 0.08);
+            border-color: rgba(74, 222, 128, 0.3);
+        }
+        .nav-dot.essay-dot.done {
+            background: rgba(74, 222, 128, 0.28);
+            border-color: var(--c-green);
+        }
+
+        .legend-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+        }
+
+        /* ==========================================================================
+           4. RESULT SCREEN & ESSAY GRADING PANEL
+           ========================================================================== */
+        .result-container {
+            max-width: 1060px;
+            margin: 0 auto;
+            padding: 32px 24px 64px 24px;
+        }
+
+        .score-banner {
+            background: var(--bg-card);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            border-radius: var(--radius-lg);
+            padding: 28px 32px;
+            margin-bottom: 24px;
+            display: grid;
+            grid-template-columns: 1.4fr 1fr;
+            gap: 24px;
+            align-items: center;
+        }
+
+        .score-circle-card {
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(74, 222, 128, 0.3);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            text-align: center;
+        }
+        .total-score-num {
+            font-size: 3.1rem;
+            font-weight: 900;
+            line-height: 1.1;
+            background: linear-gradient(135deg, #38bdf8, #4ade80);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .review-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 18px 22px;
+            margin-bottom: 14px;
+        }
+        .review-card.correct { border-left: 4px solid var(--c-green); }
+        .review-card.wrong { border-left: 4px solid var(--c-coral); }
+
+        .essay-grading-box {
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid rgba(192, 132, 252, 0.35);
+            border-radius: var(--radius-md);
+            padding: 16px 20px;
+            margin-top: 12px;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 18px;
+            height: 18px;
+            border: 3px solid rgba(56, 189, 248, 0.25);
+            border-top-color: var(--c-blue);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Syntax highlight tokens */
+        .token-keyword { color: #f472b6; font-weight: 600; }
+        .token-string { color: #a3e635; }
+        .token-comment { color: #64748b; font-style: italic; }
+        .token-number { color: #fbbf24; }
+        .token-builtin { color: #38bdf8; }
+
+        /* Submit Confirmation Modal */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.78);
+            backdrop-filter: blur(8px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 1000;
+        }
+        .modal-backdrop.open {
+            display: flex;
+        }
+        .modal-card {
+            width: 100%;
+            max-width: 480px;
+            background: #0f172a;
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            border-radius: var(--radius-lg);
+            padding: 28px;
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+            animation: modalPop 0.22s ease;
+        }
+        @keyframes modalPop {
+            from { opacity: 0; transform: translateY(10px) scale(0.97); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .modal-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+        .modal-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.35rem;
+            background: rgba(56, 189, 248, 0.14);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            flex-shrink: 0;
+        }
+        .modal-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 16px 0;
+        }
+        .modal-stat-box {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            padding: 10px 8px;
+            text-align: center;
+        }
+        .modal-stat-box strong {
+            display: block;
+            font-size: 1.05rem;
+            color: #fff;
+        }
+        .modal-stat-box span {
+            font-size: 0.76rem;
+            color: var(--text-muted);
+        }
+        .modal-callout {
+            border-radius: 10px;
+            padding: 12px 14px;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+        .modal-callout.warn {
+            background: rgba(251, 191, 36, 0.1);
+            border: 1px solid rgba(251, 191, 36, 0.3);
+            color: #fde68a;
+        }
+        .modal-callout.ready {
+            background: rgba(74, 222, 128, 0.1);
+            border: 1px solid rgba(74, 222, 128, 0.3);
+            color: #bbf7d0;
+        }
+        .modal-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+        }
+
+        /* Responsive */
+        @media (max-width: 960px) {
+            .exam-layout { grid-template-columns: 1fr; }
+            .exam-sidebar { position: static; order: -1; }
+            .options-grid { grid-template-columns: 1fr; }
+            .score-banner { grid-template-columns: 1fr; }
+            .exam-info-grid { grid-template-columns: 1fr; }
+        }
+
+        @media print {
+            body { background: #fff; color: #000; }
+            .ambient-glow, .ambient-glow-2, .no-print { display: none !important; }
+            .review-card, .score-banner, .essay-grading-box {
+                background: #fff !important;
+                color: #000 !important;
+                border: 1px solid #ccc !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="ambient-glow"></div>
+    <div class="ambient-glow-2"></div>
+
+    <!-- ==========================================================================
+         SCREEN 1: TRANG ĐẦU – NHẬP TÊN & MÃ LỚP HỌC SINH
+         ========================================================================== -->
+    <section id="startScreen" class="screen active">
+        <div class="start-wrapper">
+            <div class="start-card">
+                <div class="badge-row">
+                    <span class="pill pill-blue">🐍 Python PCAP – Học Phần 5</span>
+                    <span class="pill pill-green">📚 Kiến thức Bài 1 → Bài 9</span>
+                    <span class="pill pill-purple">✍️ Giáo Viên Chấm Tự Luận</span>
+                </div>
+
+                <h1 class="start-title">BÀI KIỂM TRA CUỐI HỌC PHẦN 5 – ĐỀ 2 (60 PHÚT)</h1>
+                <p style="color: var(--text-secondary); font-size: 0.96rem;">
+                    Tổng hợp toàn bộ kiến thức từ <strong>Bài 1 đến Bài 9</strong>: Modules &amp; Packages, <code class="inline">sys.path</code>, <code class="inline">__name__</code>, File I/O &amp; <code class="inline">with open</code>, JSON, Tkinter GUI (<code class="inline">Text</code>, <code class="inline">Menu</code>, <code class="inline">filedialog</code>), Refactoring Module và <code class="inline">os</code>, <code class="inline">datetime</code>, <code class="inline">platform</code>, <code class="inline">dir()</code>.
+                </p>
+
+                <div class="exam-info-grid">
+                    <div class="info-box">
+                        <strong>60 Phút</strong>
+                        <span>Tự động nộp khi hết giờ</span>
+                    </div>
+                    <div class="info-box">
+                        <strong>30 Câu (6.0đ)</strong>
+                        <span>Trắc nghiệm (0.2đ / câu)</span>
+                    </div>
+                    <div class="info-box">
+                        <strong>3 Câu (4.0đ)</strong>
+                        <span>Tự luận viết code Python</span>
+                    </div>
+                </div>
+
+                <form id="startForm">
+                    <div class="form-group">
+                        <label class="form-label" for="studentName">Họ và tên học sinh <span style="color: var(--c-coral);">*</span></label>
+                        <input type="text" id="studentName" class="form-input" placeholder="Ví dụ: Nguyễn Minh Anh" required autocomplete="name">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="studentClass">Mã lớp <span style="color: var(--c-coral);">*</span></label>
+                        <input type="text" id="studentClass" class="form-input" placeholder="Ví dụ: PY-HP5-K12" required>
+                    </div>
+
+                    <div style="background: rgba(251, 191, 36, 0.08); border: 1px solid rgba(251, 191, 36, 0.25); border-radius: 8px; padding: 10px 14px; font-size: 0.86rem; color: #fde68a; margin-bottom: 18px;">
+                        📌 <strong>Lưu ý:</strong> Khi bấm "Bắt đầu làm bài", đồng hồ <strong>60:00</strong> sẽ bắt đầu đếm ngược. Em có thể bấm "Nộp bài" bất cứ lúc nào hoặc hệ thống sẽ tự động thu bài khi hết giờ.
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" style="width: 100%; padding: 14px; font-size: 1.05rem;">
+                        🚀 Bắt Đầu Làm Bài Kiểm Tra
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==========================================================================
+         SCREEN 2: GIAO DIỆN LÀM BÀI KIỂM TRA
+         ========================================================================== -->
+    <section id="examScreen" class="screen">
+        <header class="exam-topbar">
+            <div class="student-meta">
+                <div class="student-avatar">👨‍🎓</div>
+                <div>
+                    <div style="font-weight: 700; font-size: 1rem;" id="displayStudentName">Học sinh</div>
+                    <div style="font-size: 0.8rem; color: var(--text-muted);" id="displayStudentClass">Mã lớp</div>
+                </div>
+            </div>
+
+            <div class="timer-box" id="timerBox">
+                <span>⏱</span>
+                <span id="timerText">60:00</span>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <span style="font-size: 0.86rem; color: var(--text-secondary);" id="progressText">Đã làm: 0/33</span>
+                <button class="btn btn-success" id="btnSubmitTop" onclick="confirmSubmitExam()">📤 Nộp Bài</button>
+            </div>
+        </header>
+
+        <div class="exam-layout">
+            <!-- Main Questions Column -->
+            <main id="questionsColumn">
+                <!-- Part 1: Multiple Choice -->
+                <div class="section-header-card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+                        <h2 style="font-size: 1.25rem; color: var(--c-blue);">PHẦN I: TRẮC NGHIỆM KHÁCH QUAN (30 Câu – 6.0 Điểm)</h2>
+                        <span class="pill pill-blue">0.2 điểm / câu</span>
+                    </div>
+                    <p style="font-size: 0.88rem; color: var(--text-secondary); margin-top: 4px;">
+                        Chọn 01 đáp án đúng nhất cho mỗi câu hỏi. Nội dung trải đều từ <strong>Bài 1 → Bài 9</strong> theo mức độ <strong>Dễ → Trung bình → Khá/Khó</strong>.
+                    </p>
+                </div>
+
+                <div id="mcContainer"></div>
+
+                <!-- Part 2: Essay -->
+                <div class="section-header-card" style="margin-top: 28px; border-color: rgba(74, 222, 128, 0.3); background: linear-gradient(135deg, rgba(74, 222, 128, 0.12), rgba(56, 189, 248, 0.08));">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+                        <h2 style="font-size: 1.25rem; color: var(--c-green);">PHẦN II: TỰ LUẬN VIẾT CODE PYTHON (3 Câu – 4.0 Điểm)</h2>
+                        <span class="pill pill-green">Giáo viên chấm trực tiếp</span>
+                    </div>
+                    <p style="font-size: 0.88rem; color: var(--text-secondary); margin-top: 4px;">
+                        Viết code Python trực tiếp vào khung soạn thảo (hỗ trợ phím <code class="inline">Tab</code> để thụt lề 4 khoảng trắng).
+                    </p>
+                </div>
+
+                <div id="essayContainer"></div>
+
+                <div style="text-align: center; margin-top: 24px;">
+                    <button class="btn btn-success" style="padding: 14px 36px; font-size: 1.05rem;" onclick="confirmSubmitExam()">
+                        ✅ Hoàn Thành &amp; Nộp Bài Kiểm Tra
+                    </button>
+                </div>
+            </main>
+
+            <!-- Sticky Sidebar Navigator -->
+            <aside class="exam-sidebar">
+                <div style="font-weight: 700; font-size: 1rem; color: #fff; margin-bottom: 4px;">🧭 Bảng Điều Hướng Câu Hỏi</div>
+                <div style="font-size: 0.8rem; color: var(--text-muted);">Bấm vào số câu để di chuyển nhanh</div>
+
+                <div style="font-size: 0.8rem; font-weight: 700; color: var(--c-blue); margin-top: 12px;">Trắc nghiệm (1–30)</div>
+                <div class="nav-grid" id="mcNavGrid"></div>
+
+                <div style="font-size: 0.8rem; font-weight: 700; color: var(--c-green); margin-top: 6px;">Tự luận (TL1–TL3)</div>
+                <div class="nav-grid" style="grid-template-columns: repeat(3, 1fr);" id="essayNavGrid"></div>
+
+                <div class="legend-row">
+                    <span>🟦 Đã trả lời</span>
+                    <span>🟨 Đang đánh dấu</span>
+                    <span>⬜ Chưa làm</span>
+                </div>
+
+                <button class="btn btn-success" style="width: 100%;" onclick="confirmSubmitExam()">📤 Nộp Bài Ngay</button>
+            </aside>
+        </div>
+    </section>
+
+    <!-- ==========================================================================
+         SCREEN 3: KẾT QUẢ & CHẤM ĐIỂM TỰ ĐỘNG
+         ========================================================================== -->
+    <section id="resultScreen" class="screen">
+        <div class="result-container">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; flex-wrap: wrap; gap: 12px;" class="no-print">
+                <h1 style="font-size: 1.7rem; font-weight: 800; color: #fff;">📊 KẾT QUẢ BÀI KIỂM TRA CUỐI HỌC PHẦN 5</h1>
+                <div style="display: flex; gap: 10px;">
+                    <button class="btn btn-outline" onclick="window.print()">🖨️ In / Lưu PDF</button>
+                    <button class="btn btn-primary" onclick="downloadResultFile()">💾 Tải Kết Quả (.txt)</button>
+                </div>
+            </div>
+
+            <!-- Score Summary Banner -->
+            <div class="score-banner">
+                <div>
+                    <div class="badge-row">
+                        <span class="pill pill-blue" id="resStudentBadge">👨‍🎓 Học sinh</span>
+                        <span class="pill pill-amber" id="resTimeBadge">⏱ Thời gian làm bài</span>
+                    </div>
+                    <h2 style="font-size: 1.45rem; margin-bottom: 10px;" id="resRankTitle">Đã ghi nhận bài làm của em!</h2>
+                    <div style="display: flex; flex-direction: column; gap: 6px; font-size: 0.96rem; color: var(--text-secondary);">
+                        <div>• <strong>Phần I (Trắc nghiệm):</strong> <span id="resMcDetail" style="color: var(--c-blue); font-weight: 700;">0/30 câu (0.00 / 6.00 đ)</span></div>
+                        <div>• <strong>Phần II (Tự luận viết code):</strong> <span id="resEssayDetail" style="color: var(--c-purple); font-weight: 700;">Chờ giáo viên chấm (tối đa 4.00 điểm)</span></div>
+                    </div>
+                    <div id="sheetSyncBox" class="no-print" style="margin-top: 12px; font-size: 0.86rem; color: var(--text-secondary); background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.22); padding: 9px 14px; border-radius: 8px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
+                        <span id="sheetSyncText">☁️ Đang lưu bài làm lên Google Sheet để giáo viên chấm...</span>
+                        <button class="btn btn-outline" id="btnRetrySheet" style="display: none; font-size: 0.8rem; padding: 5px 11px;" onclick="retrySaveToSheet()">
+                            🔄 Gửi lại Google Sheet
+                        </button>
+                    </div>
+                </div>
+
+                <div class="score-circle-card">
+                    <div style="font-size: 0.86rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.6px;">Điểm Trắc Nghiệm</div>
+                    <div class="total-score-num" id="resTotalScore">--</div>
+                    <div style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 4px;" id="resScoreStatus">
+                        Đã chấm xong 30 câu trắc nghiệm (Phần tự luận giáo viên sẽ chấm sau)
+                    </div>
+                </div>
+            </div>
+
+            <!-- Essay Results Section -->
+            <h3 style="font-size: 1.2rem; color: var(--c-green); margin: 22px 0 12px 0;">✍️ BÀI LÀM PHẦN TỰ LUẬN (CHỜ GIÁO VIÊN CHẤM)</h3>
+            <div id="essayResultContainer"></div>
+
+            <!-- Multiple Choice Review Section -->
+            <div style="display: flex; justify-content: space-between; align-items: center; margin: 28px 0 12px 0;">
+                <h3 style="font-size: 1.2rem; color: var(--c-blue);">📝 ĐÁP ÁN &amp; GIẢI THÍCH 30 CÂU TRẮC NGHIỆM</h3>
+            </div>
+            <div id="mcResultContainer"></div>
+        </div>
+    </section>
+
+    <!-- Popup xác nhận nộp bài -->
+    <div id="submitModal" class="modal-backdrop no-print" role="dialog" aria-modal="true" aria-labelledby="submitModalTitle" onclick="if (event.target === this) closeSubmitModal()">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div class="modal-icon">📤</div>
+                <div>
+                    <h3 id="submitModalTitle" style="font-size: 1.18rem; font-weight: 700; color: #fff; margin: 0;">Xác nhận nộp bài kiểm tra</h3>
+                    <div style="font-size: 0.84rem; color: var(--text-muted);">Sau khi nộp bài, em sẽ xem được điểm và đáp án chi tiết.</div>
+                </div>
+            </div>
+
+            <div class="modal-stats">
+                <div class="modal-stat-box">
+                    <strong id="modalMcCount">0/30</strong>
+                    <span>Trắc nghiệm</span>
+                </div>
+                <div class="modal-stat-box">
+                    <strong id="modalEssayCount">0/3</strong>
+                    <span>Tự luận</span>
+                </div>
+                <div class="modal-stat-box">
+                    <strong id="modalTimeLeft">60:00</strong>
+                    <span>Thời gian còn</span>
+                </div>
+            </div>
+
+            <div id="modalCallout" class="modal-callout warn"></div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn btn-outline" onclick="closeSubmitModal()">← Quay lại làm tiếp</button>
+                <button type="button" class="btn btn-success" id="btnConfirmSubmitNow" onclick="confirmAndSubmitNow()">✅ Xác nhận nộp bài</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================================================
+        // 1. CẤU HÌNH HỆ THỐNG, GOOGLE SHEET & NGÂN HÀNG ĐỀ THI (BÀI 1 -> BÀI 9)
+        // ==========================================================================
+        const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzOFNIIwwjyycPOp7jynInZH0m7FXw6mi7oPP22e9bj-4FDc4vrPnmlNwNBiziwzLZf/exec";
+        const APPS_SCRIPT_MA_BAI = "IOT-SECURITY-01";
+        const RECORD_MA_BAI = "PYTHON-HP5-FINAL-DE2";
+        const PENDING_RECORDS_KEY = "hp5_bai10_de2_pending_records_v1";
+
+        const mcQuestions = [
+            // --- MỨC ĐỘ DỄ (Câu 1 - 10) ---
+            {
+                id: 1, lesson: "Bài 1: Modules", level: "Dễ",
+                q: "Từ khóa nào dùng để đặt tên gọi ngắn (alias) cho một module khi thực hiện import trong Python?",
+                opts: ["from", "as", "with", "alias"],
+                ans: 1,
+                expl: "Cú pháp import module as alias (ví dụ import math as m) dùng từ khóa as."
+            },
+            {
+                id: 2, lesson: "Bài 1: Module math", level: "Dễ",
+                q: "Hàm <code>math.floor(7.8)</code> trả về giá trị nào?",
+                opts: ["8", "7", "7.8", "8.0"],
+                ans: 1,
+                expl: "math.floor() làm tròn xuống số nguyên gần nhất nhỏ hơn hoặc bằng giá trị đầu vào → 7."
+            },
+            {
+                id: 3, lesson: "Bài 2: Packages", level: "Dễ",
+                q: "Trong Python, một Package thường được tổ chức dưới dạng gì trên máy tính?",
+                opts: ["Một tệp ảnh .png", "Một thư mục chứa các module .py và file __init__.py", "Một vòng lặp for", "Một chuỗi JSON"],
+                ans: 1,
+                expl: "Package là thư mục gom các module liên quan và thường có file __init__.py."
+            },
+            {
+                id: 4, lesson: "Bài 3: File I/O", level: "Dễ",
+                q: "Chế độ mở file nào dùng để <strong>ghi nối tiếp</strong> nội dung mới vào cuối file mà không làm mất dữ liệu cũ?",
+                opts: ["\"r\"", "\"w\"", "\"a\"", "\"rb\""],
+                ans: 2,
+                expl: "Mode \"a\" (append) giữ nguyên dữ liệu cũ và ghi thêm vào cuối file."
+            },
+            {
+                id: 5, lesson: "Bài 3: File I/O", level: "Dễ",
+                q: "Tham số <code>encoding=\"utf-8\"</code> trong hàm <code>open()</code> có tác dụng chính là gì?",
+                opts: ["Tăng tốc độ đọc file", "Đọc/ghi đúng ký tự tiếng Việt có dấu trên các hệ điều hành", "Tự động nén file", "Tự động đóng file"],
+                ans: 1,
+                expl: "encoding=\"utf-8\" đảm bảo các ký tự Unicode (như tiếng Việt) được mã hóa/giải mã chính xác."
+            },
+            {
+                id: 6, lesson: "Bài 4: JSON", level: "Dễ",
+                q: "Giá trị <code>True</code> trong Python khi chuyển sang định dạng JSON sẽ trở thành gì?",
+                opts: ["True", "true", "1", "\"True\""],
+                ans: 1,
+                expl: "Trong JSON chuẩn, giá trị boolean được viết thường là true và false."
+            },
+            {
+                id: 7, lesson: "Bài 6: Tkinter GUI", level: "Dễ",
+                q: "Trong Tkinter, phương thức nào được gọi ở cuối chương trình để giữ cửa sổ GUI hiển thị và lắng nghe sự kiện người dùng?",
+                opts: ["root.start()", "root.mainloop()", "root.run()", "root.show()"],
+                ans: 1,
+                expl: "root.mainloop() khởi chạy vòng lặp sự kiện chính của ứng dụng Tkinter."
+            },
+            {
+                id: 8, lesson: "Bài 7: filedialog", level: "Dễ",
+                q: "Hàm nào trong <code>tkinter.filedialog</code> mở hộp thoại để người dùng chọn nơi lưu và đặt tên file mới?",
+                opts: ["filedialog.askopenfilename()", "filedialog.asksaveasfilename()", "filedialog.savebox()", "messagebox.asksave()"],
+                ans: 1,
+                expl: "asksaveasfilename() mở hộp thoại Save As chuẩn hệ điều hành."
+            },
+            {
+                id: 9, lesson: "Bài 8: Refactor Module", level: "Dễ",
+                q: "Quá trình tổ chức lại mã nguồn cho sạch sẽ, tách thành module riêng mà không làm thay đổi tính năng bên ngoài gọi là gì?",
+                opts: ["Compiling", "Refactoring", "Debugging", "Formatting"],
+                ans: 1,
+                expl: "Refactoring là cải thiện cấu trúc bên trong của code nhưng vẫn giữ nguyên hành vi bên ngoài."
+            },
+            {
+                id: 10, lesson: "Bài 9: datetime", level: "Dễ",
+                q: "Để lấy ngày và giờ hiện tại của hệ thống bằng lớp <code>datetime</code>, ta gọi phương thức nào?",
+                opts: ["datetime.today_time()", "datetime.now()", "datetime.current()", "datetime.get()"],
+                ans: 1,
+                expl: "datetime.now() trả về đối tượng datetime chứa ngày và giờ hiện tại."
+            },
+
+            // --- MỨC ĐỘ TRUNG BÌNH (Câu 11 - 21) ---
+            {
+                id: 11, lesson: "Bài 1: Module math", level: "Trung bình",
+                q: "Để tính cosin của góc 60° trong Python bằng module <code>math</code>, cách viết nào đúng?",
+                opts: ["math.cos(60)", "math.cos(math.radians(60))", "math.cos(math.degrees(60))", "math.cosine(60)"],
+                ans: 1,
+                expl: "Các hàm lượng giác của math dùng đơn vị radian nên phải đổi 60° sang radian bằng math.radians(60)."
+            },
+            {
+                id: 12, lesson: "Bài 2: sys.path", level: "Trung bình",
+                q: "Biến <code>sys.path</code> dùng để làm gì khi Python thực hiện lệnh <code>import</code>?",
+                opts: [
+                    "Lưu danh sách các file đã bị xóa",
+                    "Lưu danh sách các thư mục mà Python sẽ tìm kiếm module theo thứ tự",
+                    "Lưu phiên bản Python đang cài đặt",
+                    "Lưu tên người dùng máy tính"
+                ],
+                ans: 1,
+                expl: "sys.path là một list chứa các đường dẫn thư mục Python dùng để tìm module khi import."
+            },
+            {
+                id: 13, lesson: "Bài 2: __name__", level: "Trung bình",
+                q: "Khi chạy trực tiếp file <code>app.py</code> bằng lệnh <code>python app.py</code>, giá trị của biến <code>__name__</code> bên trong <code>app.py</code> là gì?",
+                opts: ["\"app\"", "\"app.py\"", "\"__main__\"", "None"],
+                ans: 2,
+                expl: "File được chạy trực tiếp luôn có biến __name__ bằng \"__main__\"."
+            },
+            {
+                id: 14, lesson: "Bài 3: File I/O", level: "Trung bình",
+                q: "Sự khác nhau giữa <code>f.read()</code> và <code>f.readline()</code> khi đọc file văn bản là gì?",
+                opts: [
+                    "read() đọc 1 dòng, readline() đọc hết file",
+                    "read() đọc toàn bộ nội dung còn lại thành 1 chuỗi, readline() chỉ đọc 1 dòng tại con trỏ hiện tại",
+                    "read() trả về list, readline() trả về dict",
+                    "Không có sự khác nhau"
+                ],
+                ans: 1,
+                expl: "read() đọc toàn bộ nội dung (hoặc n ký tự), còn readline() đọc từng dòng một."
+            },
+            {
+                id: 15, lesson: "Bài 4: JSON", level: "Trung bình",
+                q: "Để ghi một dictionary Python <code>cfg</code> ra đối tượng file <code>f</code> ở định dạng JSON dễ đọc (thụt lề 4 khoảng trắng), ta dùng lệnh nào?",
+                opts: [
+                    "json.load(cfg, f, indent=4)",
+                    "json.dump(cfg, f, indent=4)",
+                    "json.dumps(cfg, f, indent=4)",
+                    "json.write(cfg, f)"
+                ],
+                ans: 1,
+                expl: "json.dump(obj, file_obj, indent=4) ghi trực tiếp đối tượng Python xuống file JSON."
+            },
+            {
+                id: 16, lesson: "Bài 6: Tkinter Scrollbar", level: "Trung bình",
+                q: "Để thanh cuộn dọc <code>scrollbar</code> điều khiển được vùng soạn thảo <code>text_area</code> và ngược lại, ta cần cấu hình cặp thuộc tính nào?",
+                opts: [
+                    "scrollbar(command=text_area.yview) và text_area.config(yscrollcommand=scrollbar.set)",
+                    "scrollbar(command=text_area.xview) và text_area.config(scroll=scrollbar)",
+                    "text_area.pack(scroll=True)",
+                    "scrollbar.attach(text_area)"
+                ],
+                ans: 0,
+                expl: "Liên kết hai chiều giữa Scrollbar và Text dùng command=text_area.yview và yscrollcommand=scrollbar.set."
+            },
+            {
+                id: 17, lesson: "Bài 7: Text Widget", level: "Trung bình",
+                q: "Trong ứng dụng Notepad, để chèn chuỗi <code>stamp</code> vào đúng vị trí con trỏ soạn thảo hiện tại trong <code>text_area</code>, ta dùng lệnh nào?",
+                opts: [
+                    "text_area.insert(\"0.0\", stamp)",
+                    "text_area.insert(tk.INSERT, stamp)",
+                    "text_area.append(stamp)",
+                    "text_area.add(tk.CURRENT, stamp)"
+                ],
+                ans: 1,
+                expl: "Hằng số tk.INSERT đại diện cho vị trí con trỏ đang nhấp nháy trong Text widget."
+            },
+            {
+                id: 18, lesson: "Bài 7: Exit App", level: "Trung bình",
+                q: "Phương thức nào của cửa sổ Tkinter <code>root</code> dùng để đóng hoàn toàn cửa sổ và kết thúc chương trình?",
+                opts: ["root.close()", "root.exit()", "root.destroy()", "root.stop()"],
+                ans: 2,
+                expl: "root.destroy() hủy cửa sổ chính cùng các widget con và kết thúc mainloop."
+            },
+            {
+                id: 19, lesson: "Bài 9: os.path", level: "Trung bình",
+                q: "Hàm <code>os.path.basename(\"C:/hoc_tap/python/ghi_chu.txt\")</code> trả về kết quả nào?",
+                opts: ["\"C:/hoc_tap/python\"", "\"ghi_chu.txt\"", "\".txt\"", "\"ghi_chu\""],
+                ans: 1,
+                expl: "os.path.basename() tách và trả về phần tên tệp cuối cùng của đường dẫn."
+            },
+            {
+                id: 20, lesson: "Bài 9: os", level: "Trung bình",
+                q: "Hàm nào trong module <code>os</code> trả về danh sách tên các tệp và thư mục con nằm bên trong thư mục <code>\"notes\"</code>?",
+                opts: ["os.listdir(\"notes\")", "os.getcwd(\"notes\")", "os.scandir_names(\"notes\")", "os.files(\"notes\")"],
+                ans: 0,
+                expl: "os.listdir(path) trả về một list các chuỗi tên file và thư mục con trong path."
+            },
+            {
+                id: 21, lesson: "Bài 9: platform", level: "Trung bình",
+                q: "Theo chuẩn PCAP-M&amp;P-1.4.1, hàm nào của module <code>platform</code> trả về chuỗi phiên bản Python hiện tại (ví dụ <code>\"3.12.2\"</code>)?",
+                opts: ["platform.version()", "platform.python_version()", "platform.py_ver()", "platform.release()"],
+                ans: 1,
+                expl: "platform.python_version() trả về chuỗi phiên bản Python dạng 'major.minor.micro'."
+            },
+
+            // --- MỨC ĐỘ KHÁ / KHÓ (Câu 22 - 30) ---
+            {
+                id: 22, lesson: "Bài 1: Namespace", level: "Khá/Khó",
+                q: "Quan sát đoạn code sau và chọn kết quả được in ra màn hình:",
+                code: "from math import sqrt\ndef sqrt(x):\n    return x * 2\nprint(sqrt(9))",
+                opts: ["3.0", "18", "Báo lỗi NameError", "Báo lỗi ImportError"],
+                ans: 1,
+                expl: "Định nghĩa def sqrt(x) phía sau đã ghi đè lên hàm sqrt được import từ math trong namespace hiện tại, nên sqrt(9) == 18."
+            },
+            {
+                id: 23, lesson: "Bài 3: File I/O", level: "Khá/Khó",
+                q: "Đoạn code sau sẽ gặp lỗi gì nếu biến <code>score = 9.5</code>?",
+                code: "with open(\"kq.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(score)",
+                opts: ["ValueError", "TypeError", "FileNotFoundError", "Không có lỗi, ghi thành công \"9.5\""],
+                ans: 1,
+                expl: "f.write() chỉ nhận tham số kiểu str; truyền số float 9.5 sẽ gây lỗi TypeError."
+            },
+            {
+                id: 24, lesson: "Bài 4: with open", level: "Khá/Khó",
+                q: "Sau khi thoát ra khỏi khối <code>with open(\"a.txt\", \"r\", encoding=\"utf-8\") as f:</code>, giá trị của <code>f.closed</code> là gì?",
+                opts: ["False", "True", "None", "Báo lỗi NameError"],
+                ans: 1,
+                expl: "Context Manager tự động đóng file ngay khi ra khỏi khối with, nên thuộc tính f.closed bằng True."
+            },
+            {
+                id: 25, lesson: "Bài 6 & 7: filedialog", level: "Khá/Khó",
+                q: "Trong hàm <code>save_file()</code>, tại sao cần viết <code>if not path: return</code> ngay sau khi gọi <code>filedialog.asksaveasfilename()</code>?",
+                opts: [
+                    "Để tự động xóa file cũ",
+                    "Vì nếu người dùng bấm Cancel, path là chuỗi rỗng \"\" và lệnh open(\"\", \"w\") sẽ gây lỗi",
+                    "Để chuyển đường dẫn sang chữ hoa",
+                    "Để bắt buộc đóng cửa sổ Notepad"
+                ],
+                ans: 1,
+                expl: "Khi người dùng nhấn Cancel, filedialog trả về chuỗi rỗng \"\". Nếu không return sớm sẽ bị FileNotFoundError khi mở file."
+            },
+            {
+                id: 26, lesson: "Bài 7: Notepad State", level: "Khá/Khó",
+                q: "Trong Notepad, biến toàn cục <code>current_file</code> được đặt về <code>None</code> khi người dùng chọn <strong>File → New</strong>. Nếu không đặt lại về <code>None</code> mà vẫn giữ đường dẫn cũ, điều gì xảy ra khi bấm <strong>Save</strong>?",
+                opts: [
+                    "Ứng dụng hỏi lại hộp thoại Save As",
+                    "Nội dung mới sẽ ghi đè nhầm lên file cũ đang mở trước đó",
+                    "Chương trình bị treo",
+                    "Tự động tạo file Untitled.txt"
+                ],
+                ans: 1,
+                expl: "Nếu current_file vẫn giữ đường dẫn cũ, hàm save_file() sẽ tưởng đang lưu file đó và ghi đè mất dữ liệu cũ."
+            },
+            {
+                id: 27, lesson: "Bài 8: Refactoring", level: "Khá/Khó",
+                q: "Vì sao hàm <code>read_file(file_path)</code> trong <code>file_operations.py</code> <strong>không nên</strong> tự ý gọi <code>text_area.insert(...)</code> bên trong nó?",
+                opts: [
+                    "Vì Python không cho phép gọi hàm Tkinter trong module khác",
+                    "Vì làm như vậy khiến module xử lý file bị phụ thuộc chặt vào GUI, không thể chạy độc lập hoặc tái sử dụng ở nơi khác",
+                    "Vì hàm insert() chỉ chạy ở dòng đầu tiên",
+                    "Vì làm file .py nặng hơn"
+                ],
+                ans: 1,
+                expl: "Tách lớp chuẩn yêu cầu module I/O độc lập với GUI, chỉ nhận path/dữ liệu và trả về kết quả."
+            },
+            {
+                id: 28, lesson: "Bài 8: Package", level: "Khá/Khó",
+                q: "Cho cấu trúc thư mục: <code>app/main.py</code> và <code>app/core/__init__.py</code>, <code>app/core/file_operations.py</code>. Trong <code>main.py</code>, câu lệnh nào import đúng hàm <code>read_file</code>?",
+                opts: [
+                    "from core/file_operations import read_file",
+                    "from core.file_operations import read_file",
+                    "import core->file_operations.read_file",
+                    "using core.file_operations"
+                ],
+                ans: 1,
+                expl: "Python dùng dấu chấm (.) để truy cập module bên trong package: from core.file_operations import read_file."
+            },
+            {
+                id: 29, lesson: "Bài 9: os.path", level: "Khá/Khó",
+                q: "Điều gì xảy ra nếu ta gọi <code>os.mkdir(\"logs\")</code> hai lần liên tiếp khi thư mục <code>logs</code> chưa tồn tại trước đó?",
+                opts: [
+                    "Lần 1 tạo thư mục, lần 2 bỏ qua bình thường",
+                    "Lần 1 tạo thư mục, lần 2 báo lỗi FileExistsError",
+                    "Tạo ra logs và logs(2)",
+                    "Xóa thư mục logs cũ rồi tạo lại"
+                ],
+                ans: 1,
+                expl: "os.mkdir() sẽ ném FileExistsError nếu thư mục đã tồn tại; nên kiểm tra os.path.exists() trước hoặc dùng os.makedirs(..., exist_ok=True)."
+            },
+            {
+                id: 30, lesson: "Bài 9: dir() (PCAP-M&P-1.1.2)", level: "Khá/Khó",
+                q: "Biểu thức <code>[x for x in dir(os.path) if not x.startswith(\"__\")]</code> có tác dụng gì?",
+                opts: [
+                    "Xóa tất cả hàm trong os.path",
+                    "Lọc ra danh sách tên các hàm/thuộc tính công khai của os.path, bỏ qua các thuộc tính đặc biệt dạng __...__",
+                    "Chạy thử toàn bộ hàm trong os.path",
+                    "Chuyển os.path thành dictionary"
+                ],
+                ans: 1,
+                expl: "List comprehension kết hợp dir() và not x.startswith(\"__\") giúp xem nhanh các hàm/biến hữu ích của module."
+            }
+        ];
+
+        const essayQuestions = [
+            {
+                id: 1,
+                title: "Câu 1 (Dễ – 1.0 điểm): Module platform & Lưu thông tin hệ thống bằng with open",
+                level: "Dễ",
+                points: 1.0,
+                prompt: "Viết chương trình Python sử dụng module <code>platform</code> để lấy:<br>• Tên hệ điều hành (<code>platform.system()</code>)<br>• Phiên bản OS (<code>platform.release()</code>)<br>• Phiên bản Python (<code>platform.python_version()</code>)<br>Sau đó dùng <code>with open(\"system_info.txt\", \"w\", encoding=\"utf-8\")</code> để ghi 3 thông tin trên ra 3 dòng riêng biệt trong file.",
+                rubric: "1. import platform đúng (0.2đ). 2. Gọi đúng 3 hàm system(), release(), python_version() (0.4đ). 3. Dùng with open('system_info.txt', 'w', encoding='utf-8') ghi xuống 3 dòng có \\n (0.4đ).",
+                sampleSolution: `import platform
+
+os_name = platform.system()
+os_ver = platform.release()
+py_ver = platform.python_version()
+
+with open("system_info.txt", "w", encoding="utf-8") as f:
+    f.write(f"Hệ điều hành: {os_name}\\n")
+    f.write(f"Phiên bản OS: {os_ver}\\n")
+    f.write(f"Python: {py_ver}\\n")`
+            },
+            {
+                id: 2,
+                title: "Câu 2 (Trung bình – 1.5 điểm): Quản lý cài đặt với Module json & os.path.exists",
+                level: "Trung bình",
+                points: 1.5,
+                prompt: "Viết nội dung cho module <code>settings_manager.py</code> gồm:<br>• Hàm <code>load_settings(path=\"settings.json\")</code>: kiểm tra <code>os.path.exists(path)</code>; nếu file chưa tồn tại thì trả về dictionary mặc định <code>{\"font_size\": 12, \"theme\": \"dark\"}</code>, ngược lại đọc từ file JSON bằng <code>json.load()</code> và trả về.<br>• Hàm <code>save_settings(data, path=\"settings.json\")</code>: ghi <code>data</code> ra file bằng <code>json.dump(..., indent=2, ensure_ascii=False)</code>.",
+                rubric: "1. import os, json đúng (0.2đ). 2. load_settings kiểm tra os.path.exists trả về dict mặc định nếu chưa có, có thì with open 'r' và json.load(f) (0.7đ). 3. save_settings dùng with open 'w' encoding='utf-8' và json.dump(data, f, indent=2, ensure_ascii=False) (0.6đ).",
+                sampleSolution: `import os
+import json
+
+DEFAULT_SETTINGS = {"font_size": 12, "theme": "dark"}
+
+def load_settings(path="settings.json"):
+    if not os.path.exists(path):
+        return DEFAULT_SETTINGS.copy()
+    with open(path, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+def save_settings(data, path="settings.json"):
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2, ensure_ascii=False)`
+            },
+            {
+                id: 3,
+                title: "Câu 3 (Khá/Khó – 1.5 điểm): Tích hợp Tkinter Notepad (Mở file & Xác nhận thoát)",
+                level: "Khá/Khó",
+                points: 1.5,
+                prompt: "Cho cửa sổ Tkinter <code>root</code> đã có sẵn <code>text_area = tk.Text(root)</code> và <code>file_operations.py</code> đã có sẵn hàm <code>read_file(path)</code>. Hãy viết phần code Python cho:<br>1. Hàm <code>open_note()</code>: mở hộp thoại <code>filedialog.askopenfilename()</code>; nếu người dùng chọn file (không bấm Cancel) thì gọi <code>file_operations.read_file(path)</code>, xóa nội dung cũ bằng <code>text_area.delete(\"1.0\", tk.END)</code>, chèn nội dung mới bằng <code>text_area.insert(\"1.0\", ...)</code> và cập nhật <code>root.title(...)</code>.<br>2. Hàm <code>exit_app()</code>: dùng <code>messagebox.askyesno(\"Thoát\", \"Bạn có chắc muốn thoát?\")</code>; nếu đồng ý thì gọi <code>root.destroy()</code>.",
+                rubric: "1. Import tkinter/filedialog/messagebox/file_operations đúng (0.2đ). 2. open_note() kiểm tra Cancel (if not path: return), gọi file_operations.read_file(path) (0.4đ). 3. Thực hiện đúng thứ tự delete('1.0', tk.END) trước rồi insert('1.0', content) và cập nhật root.title() (0.5đ). 4. exit_app() dùng messagebox.askyesno() và root.destroy() (0.4đ).",
+                sampleSolution: `import tkinter as tk
+from tkinter import filedialog, messagebox
+import file_operations as fops
+
+def open_note():
+    path = filedialog.askopenfilename(
+        filetypes=[("Text Files", "*.txt"), ("All Files", "*.*")]
+    )
+    if not path:
+        return
+    content = fops.read_file(path)
+    text_area.delete("1.0", tk.END)
+    text_area.insert("1.0", content)
+    root.title(f"Notepad – {path}")
+
+def exit_app():
+    if messagebox.askyesno("Thoát", "Bạn có chắc muốn thoát?"):
+        root.destroy()`
+            }
+        ];
+
+        // ==========================================================================
+        // 2. STATE & INITIALIZATION
+        // ==========================================================================
+        let studentInfo = { name: "", className: "" };
+        let examStartIso = "";
+        let examSubmitIso = "";
+        let examRecordId = "";
+        let sheetSavedFlag = false;
+        let mcAnswers = new Array(mcQuestions.length).fill(null);
+        let flaggedItems = new Set();
+        let totalSeconds = 60 * 60; // 60 phút = 3600 giây
+        let elapsedSeconds = 0;
+        let timerInterval = null;
+        let isSubmitted = false;
+
+        let finalMcScore = 0;
+        let finalMcCorrect = 0;
+
+        function renderExam() {
+            const mcContainer = document.getElementById("mcContainer");
+            const mcNavGrid = document.getElementById("mcNavGrid");
+            mcContainer.innerHTML = "";
+            mcNavGrid.innerHTML = "";
+
+            mcQuestions.forEach((item, idx) => {
+                const levelPill = item.level === "Dễ" ? "pill-green" : (item.level === "Trung bình" ? "pill-blue" : "pill-coral");
+
+                const card = document.createElement("div");
+                card.className = "question-card";
+                card.id = `mc-card-${idx}`;
+
+                const codeHtml = item.code ? `<pre class="q-code">${highlightPython(item.code)}</pre>` : "";
+                const optsHtml = item.opts.map((opt, oIdx) => {
+                    const letter = ["A", "B", "C", "D"][oIdx];
+                    return `
+                        <label class="opt-label" id="opt-${idx}-${oIdx}">
+                            <input type="radio" name="mc-${idx}" value="${oIdx}" onchange="selectMc(${idx}, ${oIdx})">
+                            <span><strong>${letter}.</strong> ${opt}</span>
+                        </label>
+                    `;
+                }).join("");
+
+                card.innerHTML = `
+                    <div class="q-top-row">
+                        <div class="q-badges">
+                            <span class="pill pill-blue">Câu ${idx + 1}</span>
+                            <span class="pill ${levelPill}">${item.level}</span>
+                            <span style="font-size: 0.8rem; color: var(--text-muted);">${item.lesson}</span>
+                        </div>
+                        <button type="button" class="btn-flag" id="flag-mc-${idx}" onclick="toggleFlag('mc-${idx}')">🚩 Đánh dấu</button>
+                    </div>
+                    <div class="q-text">${item.q}</div>
+                    ${codeHtml}
+                    <div class="options-grid">${optsHtml}</div>
+                `;
+                mcContainer.appendChild(card);
+
+                const dot = document.createElement("button");
+                dot.type = "button";
+                dot.className = "nav-dot";
+                dot.id = `nav-mc-${idx}`;
+                dot.textContent = idx + 1;
+                dot.onclick = () => document.getElementById(`mc-card-${idx}`).scrollIntoView({ behavior: "smooth" });
+                mcNavGrid.appendChild(dot);
+            });
+
+            const essayContainer = document.getElementById("essayContainer");
+            const essayNavGrid = document.getElementById("essayNavGrid");
+            essayContainer.innerHTML = "";
+            essayNavGrid.innerHTML = "";
+
+            essayQuestions.forEach((item, idx) => {
+                const levelPill = item.level === "Dễ" ? "pill-green" : (item.level === "Trung bình" ? "pill-blue" : "pill-coral");
+                const card = document.createElement("div");
+                card.className = "question-card";
+                card.id = `essay-card-${idx}`;
+
+                card.innerHTML = `
+                    <div class="q-top-row">
+                        <div class="q-badges">
+                            <span class="pill pill-green">${item.title}</span>
+                            <span class="pill ${levelPill}">${item.level}</span>
+                        </div>
+                        <button type="button" class="btn-flag" id="flag-essay-${idx}" onclick="toggleFlag('essay-${idx}')">🚩 Đánh dấu</button>
+                    </div>
+                    <div class="q-text" style="font-weight: 400; font-size: 0.98rem; color: var(--text-secondary); line-height: 1.6;">
+                        ${item.prompt}
+                    </div>
+                    <textarea class="essay-textarea" id="essay-input-${idx}" placeholder="# Nhập code Python của em tại đây...&#10;" oninput="onEssayInput(${idx})"></textarea>
+                `;
+                essayContainer.appendChild(card);
+
+                const ta = card.querySelector(`#essay-input-${idx}`);
+                ta.addEventListener("keydown", function(e) {
+                    if (e.key === "Tab") {
+                        e.preventDefault();
+                        const start = this.selectionStart;
+                        const end = this.selectionEnd;
+                        this.value = this.value.substring(0, start) + "    " + this.value.substring(end);
+                        this.selectionStart = this.selectionEnd = start + 4;
+                    }
+                });
+
+                const dot = document.createElement("button");
+                dot.type = "button";
+                dot.className = "nav-dot essay-dot";
+                dot.id = `nav-essay-${idx}`;
+                dot.textContent = `TL${idx + 1}`;
+                dot.onclick = () => document.getElementById(`essay-card-${idx}`).scrollIntoView({ behavior: "smooth" });
+                essayNavGrid.appendChild(dot);
+            });
+        }
+
+        // Start Form Handler (bắt buộc nhập cả Họ tên và Mã lớp)
+        document.getElementById("startForm").addEventListener("submit", function(e) {
+            e.preventDefault();
+            const nameVal = document.getElementById("studentName").value.trim();
+            const classVal = document.getElementById("studentClass").value.trim();
+            if (!nameVal) {
+                alert("Vui lòng nhập Họ và tên học sinh trước khi bắt đầu!");
+                document.getElementById("studentName").focus();
+                return;
+            }
+            if (!classVal) {
+                alert("Vui lòng nhập Mã lớp trước khi bắt đầu!");
+                document.getElementById("studentClass").focus();
+                return;
+            }
+            studentInfo.name = nameVal;
+            studentInfo.className = classVal;
+            examStartIso = new Date().toISOString();
+            examRecordId = `HP5_FINAL_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+            sheetSavedFlag = false;
+
+            document.getElementById("displayStudentName").textContent = studentInfo.name;
+            document.getElementById("displayStudentClass").textContent = `Mã lớp: ${studentInfo.className}`;
+
+            renderExam();
+            switchScreen("examScreen");
+            startExamTimer();
+        });
+
+        function switchScreen(id) {
+            document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+            document.getElementById(id).classList.add("active");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        // Timer Engine (60 Minutes)
+        function startExamTimer() {
+            clearInterval(timerInterval);
+            updateTimerDisplay();
+            timerInterval = setInterval(() => {
+                if (totalSeconds > 0) {
+                    totalSeconds--;
+                    elapsedSeconds++;
+                    updateTimerDisplay();
+                } else {
+                    clearInterval(timerInterval);
+                    if (!isSubmitted) {
+                        alert("⏰ ĐÃ HẾT 60 PHÚT! Hệ thống sẽ tự động thu bài của em ngay bây giờ.");
+                        submitExam();
+                    }
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const m = Math.floor(totalSeconds / 60).toString().padStart(2, "0");
+            const s = (totalSeconds % 60).toString().padStart(2, "0");
+            const box = document.getElementById("timerBox");
+            document.getElementById("timerText").textContent = `${m}:${s}`;
+
+            box.classList.remove("warning", "danger");
+            if (totalSeconds <= 60) box.classList.add("danger");
+            else if (totalSeconds <= 300) box.classList.add("warning");
+        }
+
+        // Answer & Navigation Tracking
+        window.selectMc = function(qIdx, oIdx) {
+            mcAnswers[qIdx] = oIdx;
+            for (let i = 0; i < 4; i++) {
+                document.getElementById(`opt-${qIdx}-${i}`).classList.toggle("selected", i === oIdx);
+            }
+            document.getElementById(`mc-card-${qIdx}`).classList.add("answered");
+            document.getElementById(`nav-mc-${qIdx}`).classList.add("done");
+            updateProgressCounter();
+        };
+
+        window.onEssayInput = function(idx) {
+            const val = document.getElementById(`essay-input-${idx}`).value.trim();
+            const card = document.getElementById(`essay-card-${idx}`);
+            const dot = document.getElementById(`nav-essay-${idx}`);
+            card.classList.toggle("answered", val.length > 0);
+            dot.classList.toggle("done", val.length > 0);
+            updateProgressCounter();
+        };
+
+        window.toggleFlag = function(key) {
+            const btn = document.getElementById(`flag-${key}`);
+            const [type, idx] = key.split("-");
+            const card = document.getElementById(`${type}-card-${idx}`);
+            const dot = document.getElementById(`nav-${key}`);
+
+            if (flaggedItems.has(key)) {
+                flaggedItems.delete(key);
+                btn.classList.remove("active");
+                card.classList.remove("flagged");
+                dot.classList.remove("flagged");
+            } else {
+                flaggedItems.add(key);
+                btn.classList.add("active");
+                card.classList.add("flagged");
+                dot.classList.add("flagged");
+            }
+        };
+
+        function updateProgressCounter() {
+            const mcDone = mcAnswers.filter(x => x !== null).length;
+            let essayDone = 0;
+            for (let i = 0; i < essayQuestions.length; i++) {
+                if (document.getElementById(`essay-input-${i}`).value.trim().length > 0) essayDone++;
+            }
+            document.getElementById("progressText").textContent = `Đã làm: ${mcDone + essayDone}/33`;
+        }
+
+        window.confirmSubmitExam = function() {
+            if (isSubmitted) return;
+            const mcDone = mcAnswers.filter(x => x !== null).length;
+            let essayDone = 0;
+            for (let i = 0; i < essayQuestions.length; i++) {
+                if (document.getElementById(`essay-input-${i}`).value.trim().length > 0) essayDone++;
+            }
+            const remaining = 33 - (mcDone + essayDone);
+            const flaggedCount = flaggedItems.size;
+
+            document.getElementById("modalMcCount").textContent = `${mcDone}/30`;
+            document.getElementById("modalEssayCount").textContent = `${essayDone}/3`;
+            const minsLeft = Math.floor(totalSeconds / 60);
+            const secsLeft = totalSeconds % 60;
+            document.getElementById("modalTimeLeft").textContent = `${String(minsLeft).padStart(2, "0")}:${String(secsLeft).padStart(2, "0")}`;
+
+            const callout = document.getElementById("modalCallout");
+            if (remaining > 0) {
+                callout.className = "modal-callout warn";
+                callout.innerHTML = `⚠️ Em vẫn còn <strong>${remaining} câu</strong> chưa hoàn thành.${flaggedCount > 0 ? ` Ngoài ra có <strong>${flaggedCount} câu</strong> đang được đánh dấu xem lại.` : ""} Em có chắc chắn muốn nộp bài ngay không?`;
+            } else if (flaggedCount > 0) {
+                callout.className = "modal-callout warn";
+                callout.innerHTML = `🚩 Em đã làm đủ <strong>33/33 câu</strong>, nhưng vẫn còn <strong>${flaggedCount} câu</strong> đang đánh dấu xem lại. Em muốn nộp bài ngay hay kiểm tra lại thêm?`;
+            } else {
+                callout.className = "modal-callout ready";
+                callout.innerHTML = `🎉 Tuyệt vời! Em đã hoàn thành đầy đủ <strong>33/33 câu</strong>. Bấm <strong>Xác nhận nộp bài</strong> để hệ thống chấm điểm ngay.`;
+            }
+
+            document.getElementById("submitModal").classList.add("open");
+        };
+
+        window.closeSubmitModal = function() {
+            document.getElementById("submitModal").classList.remove("open");
+        };
+
+        window.confirmAndSubmitNow = function() {
+            closeSubmitModal();
+            submitExam();
+        };
+
+        document.addEventListener("keydown", function(e) {
+            if (e.key === "Escape") {
+                const modal = document.getElementById("submitModal");
+                if (modal && modal.classList.contains("open")) {
+                    closeSubmitModal();
+                }
+            }
+        });
+
+        // ==========================================================================
+        // 3. SUBMIT & GRADING ENGINE (MC + ESSAYS)
+        // ==========================================================================
+        function submitExam() {
+            if (isSubmitted) return;
+            closeSubmitModal();
+            isSubmitted = true;
+            examSubmitIso = new Date().toISOString();
+            clearInterval(timerInterval);
+
+            finalMcCorrect = 0;
+            mcQuestions.forEach((item, idx) => {
+                if (mcAnswers[idx] === item.ans) finalMcCorrect++;
+            });
+            finalMcScore = Number((finalMcCorrect * 0.2).toFixed(2));
+
+            const mins = Math.floor(elapsedSeconds / 60);
+            const secs = elapsedSeconds % 60;
+            document.getElementById("resStudentBadge").textContent = `👨‍🎓 ${studentInfo.name} (${studentInfo.className})`;
+            document.getElementById("resTimeBadge").textContent = `⏱ Thời gian làm bài: ${mins} phút ${secs} giây`;
+            document.getElementById("resMcDetail").textContent = `${finalMcCorrect}/30 câu đúng (${finalMcScore.toFixed(2)} / 6.00 điểm)`;
+            document.getElementById("resTotalScore").textContent = `${finalMcScore.toFixed(2)} / 6.0`;
+
+            let mcRank = "Cần cố gắng thêm 💪";
+            if (finalMcScore >= 5.2) mcRank = "Xuất sắc phần Trắc nghiệm! 🏆";
+            else if (finalMcScore >= 4.2) mcRank = "Khá tốt phần Trắc nghiệm! 🎉";
+            else if (finalMcScore >= 3.0) mcRank = "Đạt yêu cầu phần Trắc nghiệm 👍";
+            document.getElementById("resRankTitle").textContent = `${mcRank} (Tự luận chờ giáo viên chấm)`;
+
+            renderMcResults();
+            renderEssayManualReview();
+            switchScreen("resultScreen");
+
+            if (!sheetSavedFlag) {
+                saveRecordToGoogleSheet();
+            }
+        }
+
+        function renderMcResults() {
+            const container = document.getElementById("mcResultContainer");
+            container.innerHTML = "";
+            const letters = ["A", "B", "C", "D"];
+
+            mcQuestions.forEach((item, idx) => {
+                const userChoice = mcAnswers[idx];
+                const isCorrect = userChoice === item.ans;
+                const card = document.createElement("div");
+                card.className = `review-card ${isCorrect ? "correct" : "wrong"}`;
+
+                const userText = userChoice !== null ? `${letters[userChoice]}. ${item.opts[userChoice]}` : "<em>Chưa chọn đáp án</em>";
+                const correctText = `${letters[item.ans]}. ${item.opts[item.ans]}`;
+
+                card.innerHTML = `
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:8px;">
+                        <strong style="color:${isCorrect ? '#4ade80' : '#f87171'};">
+                            ${isCorrect ? '✅' : '❌'} Câu ${idx + 1} (${item.lesson} – ${item.level})
+                        </strong>
+                        <span style="font-size:0.82rem; color:var(--text-muted);">${isCorrect ? '+0.20đ' : '0.00đ'}</span>
+                    </div>
+                    <div style="font-size:0.96rem; margin-bottom:8px;">${item.q}</div>
+                    ${item.code ? `<pre class="q-code">${highlightPython(item.code)}</pre>` : ""}
+                    <div style="font-size:0.9rem; color:var(--text-secondary);">
+                        <div>• Em chọn: <strong style="color:${isCorrect ? '#4ade80' : '#f87171'};">${userText}</strong></div>
+                        ${!isCorrect ? `<div>• Đáp án đúng: <strong style="color:#4ade80;">${correctText}</strong></div>` : ""}
+                        <div style="margin-top:6px; color:#cbd5e1; background:rgba(255,255,255,0.04); padding:8px 12px; border-radius:6px;">
+                            💡 <strong>Giải thích:</strong> ${item.expl}
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function renderEssayManualReview() {
+            const container = document.getElementById("essayResultContainer");
+            container.innerHTML = "";
+
+            essayQuestions.forEach((item, idx) => {
+                const rawAns = document.getElementById(`essay-input-${idx}`).value.trim();
+                const studentCode = rawAns || "# (Học sinh để trống câu này)";
+                const card = document.createElement("div");
+                card.className = "review-card";
+                card.id = `essay-res-${idx}`;
+                card.innerHTML = `
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:8px; flex-wrap:wrap;">
+                        <strong style="color:var(--c-green); font-size:1.02rem;">${item.title}</strong>
+                        <span class="pill pill-amber">⏳ Chờ giáo viên chấm (tối đa ${item.points.toFixed(1)}đ)</span>
+                    </div>
+                    <div style="font-size:0.85rem; color:var(--text-muted); margin-bottom:6px;">Bài làm của em:</div>
+                    <pre class="q-code">${escapeHtml(studentCode)}</pre>
+                    <details style="cursor: pointer; margin-top: 10px;">
+                        <summary style="color: var(--c-blue); font-size: 0.88rem; font-weight: 600;">📖 Xem đáp án tham khảo</summary>
+                        <pre class="q-code" style="margin-top: 8px;">${highlightPython(item.sampleSolution)}</pre>
+                    </details>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        async function fetchWithRetryAndTimeout(url, fetchOptions, maxRetries = 2, timeoutMs = 25000) {
+            let lastError;
+            for (let attempt = 0; attempt <= maxRetries; attempt++) {
+                const controller = new AbortController();
+                const timer = setTimeout(() => controller.abort(), timeoutMs);
+                try {
+                    const res = await fetch(url, {
+                        ...fetchOptions,
+                        signal: controller.signal
+                    });
+                    clearTimeout(timer);
+
+                    if (res.status === 429 || res.status >= 500) {
+                        const errTxt = await res.text().catch(() => "");
+                        throw new Error(`HTTP ${res.status}: ${errTxt.slice(0, 160)}`);
+                    }
+                    return res;
+                } catch (err) {
+                    clearTimeout(timer);
+                    lastError = err;
+                    if (attempt < maxRetries) {
+                        await new Promise(r => setTimeout(r, 900 * (attempt + 1)));
+                    }
+                }
+            }
+            throw lastError;
+        }
+
+        // ==========================================================================
+        // 4. LƯU KẾT QUẢ VÀO GOOGLE SHEET (APPS SCRIPT) + HÀNG ĐỢI OFFLINE
+        // ==========================================================================
+        function buildExamRecord() {
+            return {
+                id: examRecordId || `HP5_FINAL_${Date.now()}`,
+                maBai: RECORD_MA_BAI,
+                hoTen: studentInfo.name,
+                lop: studentInfo.className,
+                thoiGianBatDau: examStartIso || new Date().toISOString(),
+                thoiGianNop: examSubmitIso || new Date().toISOString(),
+                thoiGianLamBai: elapsedSeconds,
+                traLoiTracNghiem: mcQuestions.map((q, idx) => ({
+                    cau: idx + 1,
+                    chon: mcAnswers[idx]
+                })),
+                soCauTracNghiemDung: finalMcCorrect,
+                diemTracNghiem: finalMcScore,
+                traLoiTuLuan: essayQuestions.map((q, idx) => ({
+                    cau: idx + 1,
+                    baiLam: document.getElementById(`essay-input-${idx}`).value || "",
+                    diem: 0,
+                    nhanXet: "Chờ giáo viên chấm"
+                })),
+                diemTuLuan: 0,
+                tongDiem: finalMcScore
+            };
+        }
+
+        function savePendingRecord(record) {
+            try {
+                const list = JSON.parse(localStorage.getItem(PENDING_RECORDS_KEY) || "[]");
+                if (!list.some(r => r.id === record.id)) {
+                    list.push(record);
+                    localStorage.setItem(PENDING_RECORDS_KEY, JSON.stringify(list));
+                }
+            } catch (e) {}
+        }
+
+        function removePendingRecord(recordId) {
+            try {
+                const list = JSON.parse(localStorage.getItem(PENDING_RECORDS_KEY) || "[]");
+                const filtered = list.filter(r => r.id !== recordId);
+                localStorage.setItem(PENDING_RECORDS_KEY, JSON.stringify(filtered));
+            } catch (e) {}
+        }
+
+        async function postRecordToAppsScript(record) {
+            const res = await fetchWithRetryAndTimeout(APPS_SCRIPT_URL, {
+                method: "POST",
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                body: JSON.stringify({
+                    action: "save",
+                    maBai: APPS_SCRIPT_MA_BAI,
+                    record: record
+                })
+            }, 2, 20000);
+
+            const text = await res.text();
+            let parsed = null;
+            try {
+                parsed = JSON.parse(text);
+            } catch (e) {
+                throw new Error("Phản hồi Apps Script không phải JSON hợp lệ.");
+            }
+            if (!parsed || !parsed.ok) {
+                throw new Error(parsed?.error || "Apps Script từ chối lưu bản ghi.");
+            }
+            return parsed;
+        }
+
+        async function saveRecordToGoogleSheet() {
+            const syncBox = document.getElementById("sheetSyncBox");
+            const syncText = document.getElementById("sheetSyncText");
+            const btnRetry = document.getElementById("btnRetrySheet");
+
+            const record = buildExamRecord();
+            syncText.innerHTML = `<span class="spinner"></span> Đang gửi kết quả lên Google Sheet...`;
+            syncBox.style.borderColor = "rgba(56, 189, 248, 0.35)";
+            btnRetry.style.display = "none";
+
+            try {
+                await postRecordToAppsScript(record);
+                sheetSavedFlag = true;
+                removePendingRecord(record.id);
+                syncText.innerHTML = `<span style="color: var(--c-green); font-weight: 600;">✅ Đã lưu kết quả bài thi lên Google Sheet!</span>`;
+                syncBox.style.borderColor = "rgba(74, 222, 128, 0.4)";
+                syncBox.style.background = "rgba(74, 222, 128, 0.08)";
+            } catch (err) {
+                savePendingRecord(record);
+                syncText.innerHTML = `<span style="color: var(--c-amber);">⚠️ Chưa lưu được lên Google Sheet (${escapeHtml(err.message)}). Đã lưu tạm trên máy!</span>`;
+                syncBox.style.borderColor = "rgba(251, 191, 36, 0.4)";
+                syncBox.style.background = "rgba(251, 191, 36, 0.08)";
+                btnRetry.style.display = "inline-flex";
+            }
+        }
+
+        window.retrySaveToSheet = function() {
+            saveRecordToGoogleSheet();
+        };
+
+        async function syncPendingRecords() {
+            try {
+                const list = JSON.parse(localStorage.getItem(PENDING_RECORDS_KEY) || "[]");
+                if (!Array.isArray(list) || list.length === 0) return;
+                for (const rec of list) {
+                    try {
+                        await postRecordToAppsScript(rec);
+                        removePendingRecord(rec.id);
+                    } catch (e) {
+                        break;
+                    }
+                }
+            } catch (e) {}
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            syncPendingRecords();
+        });
+
+        window.downloadResultFile = function() {
+            const essayText = essayQuestions.map((item, idx) => {
+                const code = document.getElementById(`essay-input-${idx}`).value;
+                return `${item.title} -> Chờ giáo viên chấm (tối đa ${item.points}đ)\nBài làm:\n${code}\n`;
+            }).join("\n-------------------------\n");
+
+            const content = `KẾT QUẢ BÀI KIỂM TRA 60 PHÚT - HỌC PHẦN 5 (BÀI 1-9)\n` +
+                            `Học sinh: ${studentInfo.name}\nMã lớp: ${studentInfo.className}\n` +
+                            `Điểm Trắc nghiệm: ${finalMcScore}/6.0 (${finalMcCorrect}/30 câu đúng)\n` +
+                            `Phần Tự luận: Chờ giáo viên chấm (tối đa 4.0đ)\n\n` +
+                            `=== PHẦN TỰ LUẬN ===\n${essayText}`;
+
+            const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download = `KetQua_HP5_Bai10_De2_${studentInfo.name.replace(/\s+/g, "_")}.txt`;
+            a.click();
+        };
+
+        // Helpers
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;");
+        }
+
+        function highlightPython(raw) {
+            const keywords = ['def', 'return', 'import', 'from', 'as', 'print', 'input', 'if', 'elif', 'else', 'for', 'in', 'try', 'except', 'with', 'pass', 'True', 'False', 'None'];
+            const builtins = ['open', 'read', 'readlines', 'write', 'close', 'float', 'str', 'int', 'len', 'round', 'sum', 'json', 'dump', 'load', 'loads', 'dumps', 'math', 'pi', 'os', 'datetime', 'platform', 'tk', 'filedialog'];
+            return raw.split("\n").map(line => {
+                let comment = "";
+                let code = escapeHtml(line);
+                const cIdx = code.indexOf("#");
+                if (cIdx !== -1) {
+                    comment = `<span class="token-comment">${code.slice(cIdx)}</span>`;
+                    code = code.slice(0, cIdx);
+                }
+                code = code.replace(/(&quot;|["'])(?:(?=(\\?))\2.)*?\1/g, '<span class="token-string">$&</span>');
+                keywords.forEach(kw => {
+                    code = code.replace(new RegExp(`\\b(${kw})\\b`, 'g'), '<span class="token-keyword">$1</span>');
+                });
+                builtins.forEach(bi => {
+                    code = code.replace(new RegExp(`\\b(${bi})\\b`, 'g'), '<span class="token-builtin">$1</span>');
+                });
+                return code + comment;
+            }).join("\n");
+        }
+    </script>
+</body>
+</html>
